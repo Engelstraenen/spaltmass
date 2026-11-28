@@ -7,7 +7,7 @@
 <meta name="description" content="Unabhängige Kfz-Sachverständige: Schaden antippen und melden, Gutachter direkt anrufen. Vor Ort in 24 h, Gutachten in 48 h. Bei unverschuldetem Unfall zahlt die gegnerische Versicherung.">
 <meta name="theme-color" content="#1e252b">
 <link rel="preload" href="assets/fonts/grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=38">
+<link rel="stylesheet" href="assets/css/style.css?v=42">
 </head>
 <body>
 <a class="skip" href="#kontakt">Zum Kontakt</a>
@@ -41,9 +41,9 @@
 
     <!-- Panel 1: Schaden antippen -->
     <section class="tx tx-hero" data-tx="hero" id="melden">
-      <p class="kick">Unabhängige Kfz-Sachverständige</p>
-      <h1>Tippen Sie auf den Schaden.</h1>
-      <p class="lead">Kurz beschreiben, abschicken, anrufen. Der Gutachter hat alles schon im Postfach.</p>
+      <p class="kick">Unabhängige Kfz-Sachverständige · 24/7</p>
+      <h1>Unfall?<br>Schaden jetzt einreichen.</h1>
+      <p class="lead">Fotos hochladen, am Auto antippen, wo es kaputt ist, abschicken. Der Gutachter hat alles im Postfach und ruft Sie in 15 Minuten zurück.</p>
     </section>
     <div class="calls" aria-hidden="true"><span class="call"><small>Spaltmaß</small>6,1 mm</span><span class="call"><small>Lack</small>118 µm · Serie</span></div>
     <div class="pins" aria-live="polite"></div>
@@ -53,12 +53,36 @@
       <input type="text" class="pe-text" placeholder="Eigener Kommentar, z. B. Tür klemmt" aria-label="Kommentar zum Schaden">
       <div class="pe-act"><button type="button" class="pe-del">Entfernen</button><button type="button" class="btn pe-ok">Fertig</button></div>
     </div>
-    <aside class="report" aria-label="Ihre Meldung">
-      <p class="rp-h"><span>Ihre Meldung</span><b class="rp-n">0</b></p>
-      <ol class="rp-list"></ol>
-      <p class="rp-empty">Tippen Sie aufs Auto, wo es kaputt ist.</p>
-      <div class="rp-act"><button class="btn rp-send" data-open="melden">Schaden abschicken</button><a class="btn ghost" href="tel:+4900000000" data-demo="Demo: Hier klingelt die 24/7-Hotline.">24/7 anrufen</a></div>
-    </aside>
+    <form class="claim" id="einreichen" aria-labelledby="cl-h" novalidate>
+      <div class="cl-in">
+        <div class="cl-top"><p class="cl-k">Schaden einreichen · ca. 2 Minuten</p><button type="button" class="cl-x" aria-label="Schließen">×</button></div>
+        <h2 class="cl-h" id="cl-h">Ihr Schaden, direkt beim Gutachter.</h2>
+        <ol class="cl-steps">
+          <li><span class="cl-n">1</span><div class="cl-b"><b>Fotos vom Schaden</b>
+            <label class="drop" for="cl-files"><input type="file" id="cl-files" accept="image/*" multiple><svg class="drop-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="drop-t">Fotos aufnehmen oder hochladen</span><small>Schaden nah, ganzes Auto, Kennzeichen</small></label>
+            <div class="thumbs" aria-live="polite"></div></div></li>
+          <li><span class="cl-n">2</span><div class="cl-b"><b>Am Auto antippen, wo es kaputt ist <em class="rp-n">0</em></b>
+            <ol class="rp-list"></ol><p class="rp-empty">Tippen Sie im Bild aufs Auto.</p></div></li>
+          <li><span class="cl-n">3</span><div class="cl-b"><b>Wer war schuld?</b>
+            <div class="cl-chips" role="radiogroup" aria-label="Wer war schuld?"><label><input type="radio" name="s" value="gegner" checked><span>Der andere</span></label><label><input type="radio" name="s" value="teil"><span>Unklar</span></label><label><input type="radio" name="s" value="ich"><span>Ich selbst</span></label></div>
+            <p class="cl-hint" data-hint></p>
+            <div class="cl-row"><label class="sr" for="cl-name">Name</label><input id="cl-name" type="text" placeholder="Name" autocomplete="name"><label class="sr" for="cl-tel">Telefon</label><input id="cl-tel" type="tel" placeholder="Telefon" autocomplete="tel"></div></div></li>
+        </ol>
+        <button class="btn big cl-send" type="submit">Schaden einreichen</button>
+        <p class="cl-or">oder direkt anrufen: <a href="tel:+4900000000" data-demo="Demo: Hier klingelt die 24/7-Hotline.">0800 000 000</a> · 24/7</p>
+      </div>
+      <div class="cl-done" hidden>
+        <p class="cl-k">Eingegangen</p>
+        <h2 class="cl-h">Der Gutachter hat alles im Postfach.</h2>
+        <ul class="cl-sum"></ul>
+        <p class="cl-small">Rufen Sie jetzt an, dann geht er Fotos und Markierungen direkt mit Ihnen durch. Sonst ruft er Sie in 15 Minuten zurück.</p>
+        <a class="btn big" href="tel:+4900000000" data-demo="Demo: Hier klingelt der Gutachter, Ihre Meldung liegt ihm vor.">Jetzt Gutachter anrufen</a>
+        <button class="btn ghost cl-again" type="button">Weitere Fotos senden</button>
+        <p class="cl-small">Demo: Es wurde nichts verschickt, Ihre Fotos bleiben auf Ihrem Gerät.</p>
+      </div>
+    </form>
+    <div class="cl-back" hidden></div>
+    <div class="cl-bar"><label class="btn ghost" for="cl-files">Fotos senden</label><button class="btn" type="button" data-open="melden">Schaden einreichen</button></div>
 
     <!-- Panel 3: Streifenlicht -->
     <section class="tx tx-licht" data-tx="licht" id="messen">
@@ -138,34 +162,6 @@
 </main>
 
 <!-- Schaden melden: abschicken, danach anrufen -->
-<dialog id="m-melden" aria-labelledby="mm-h">
-  <form method="dialog" class="mm">
-    <button class="x" value="x" aria-label="Schließen">×</button>
-    <p class="kick">Schaden melden</p>
-    <h3 id="mm-h">In 2 Minuten erledigt.</h3>
-    <fieldset><legend>Wer war schuld?</legend>
-      <label><input type="radio" name="s" value="gegner" checked><span>Der andere</span></label>
-      <label><input type="radio" name="s" value="teil"><span>Unklar</span></label>
-      <label><input type="radio" name="s" value="ich"><span>Ich selbst</span></label>
-    </fieldset>
-    <p class="hinweis" data-hint></p>
-    <div class="mm-pins"></div>
-    <label class="shot"><input type="file" accept="image/*" multiple></label>
-    <div class="thumbs" aria-live="polite"></div>
-    <p class="small">Die Fotos bleiben in dieser Demo auf Ihrem Gerät.</p>
-    <input type="text" placeholder="Name" aria-label="Name" autocomplete="name">
-    <input type="tel" placeholder="Telefon" aria-label="Telefon" autocomplete="tel">
-    <button class="btn" value="ok" type="submit">Schaden abschicken</button>
-  </form>
-  <div class="mm done" hidden>
-    <p class="kick">Gemeldet</p>
-    <h3>Der Gutachter hat alles im Postfach.</h3>
-    <p class="small">Ihre Markierungen, Kommentare und Fotos liegen ihm vor. Rufen Sie jetzt an, dann geht er alles mit Ihnen durch.</p>
-    <a class="btn big" href="tel:+4900000000" data-demo="Demo: Hier klingelt der Gutachter, Ihre Meldung liegt ihm vor.">Jetzt Gutachter anrufen</a>
-    <button class="btn ghost mm-close" type="button">Später</button>
-  </div>
-</dialog>
-
 <dialog id="m-bewerben" aria-labelledby="mb-h">
   <form method="dialog" class="mm" novalidate>
     <button class="x" value="x" aria-label="Schließen">×</button>
@@ -179,8 +175,8 @@
 </dialog>
 <div class="toast" role="status" hidden></div>
 
-<script src="assets/js/img.js?v=38"></script>
-<script src="assets/js/vid.js?v=38"></script>
-<script src="assets/js/app.js?v=38"></script>
+<script src="assets/js/img.js?v=42"></script>
+<script src="assets/js/vid.js?v=42"></script>
+<script src="assets/js/app.js?v=42"></script>
 </body>
 </html>
