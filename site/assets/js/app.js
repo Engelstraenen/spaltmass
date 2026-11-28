@@ -139,11 +139,11 @@
     pinsTick(p);
   }
 
-  function resize() { W = stage.clientWidth; H = stage.clientHeight; MOB = innerWidth < 900; PORT = H > W; readScroll(); lastP = -1; }
+  function resize() { W = stage.clientWidth; H = stage.clientHeight; MOB = innerWidth < 900; PORT = H > W; if (L.p01) L.p01.cam[0][1] = MOB ? .5 : .57; readScroll(); lastP = -1; }
   addEventListener('resize', resize); addEventListener('scroll', readScroll, { passive: true });
 
   /* ---------- Schaden antippen (Panel 1) ---------- */
-  var PINS = [{ fx: .645, fy: .6, txt: 'Delle Tür hinten rechts' }, { fx: .555, fy: .575, txt: 'Kratzer Kotflügel hinten' }, { fx: .505, fy: .71, txt: 'Stoßfänger eingedrückt' }], pc = -1, pinsEl = $('.pins'), pe = $('.pin-edit'), rp = $('.report'), rpList = $('.rp-list'), rpN = $('.rp-n'), rpEmpty = $('.rp-empty'), peText = $('.pe-text');
+  var PINS = [{ fx: .645, fy: .6, txt: 'Delle Tür hinten rechts' }, { fx: .555, fy: .575, txt: 'Kratzer Kotflügel hinten' }, { fx: .505, fy: .71, txt: 'Stoßfänger eingedrückt' }], pc = -1, pinsEl = $('.pins'), pe = $('.pin-edit'), rp = $('.claim'), rpList = $('.rp-list'), rpN = $('.rp-n'), rpEmpty = $('.rp-empty'), peText = $('.pe-text');
   function heroOn() { return lastP < .04; }
   function toImg(x, y) { var c = CAMS.p01, n = natOf('p01'); if (!c) return null; return [(x - c.x) / (n[0] * c.s), (y - c.y) / (n[1] * c.s)]; }
   function listHtml() { return PINS.map(function (pn, i) { return '<li><b>' + (i + 1) + '</b><span>' + (pn.txt || 'Kommentar fehlt') + '</span></li>'; }).join(''); }
@@ -161,7 +161,7 @@
     peText.value = PINS[i].txt || ''; pe.hidden = false;
   }
   stage.addEventListener('click', function (e) {
-    if (!heroOn() || e.target.closest('button,a,input,.pin-edit,.report,.tx,.nav')) return;
+    if (!heroOn() || e.target.closest('button,a,input,label,.pin-edit,.claim,.cl-bar,.tx,.nav')) return;
     var r = stage.getBoundingClientRect(), q = toImg(e.clientX - r.left, e.clientY - r.top);
     if (!q || q[0] < .15 || q[0] > .85 || q[1] < .25 || q[1] > .92) return;
     PINS.push({ fx: q[0], fy: q[1], txt: '' }); edit(PINS.length - 1);
@@ -170,10 +170,12 @@
   peText.addEventListener('input', function () { if (pc >= 0) { PINS[pc].txt = peText.value; rpList.innerHTML = listHtml(); } });
   $('.pe-ok').addEventListener('click', function () { edit(-1); });
   $('.pe-del').addEventListener('click', function () { if (pc >= 0) PINS.splice(pc, 1); edit(-1); });
+  var bar = $('.cl-bar');
   drawPins();
   function pinsTick(p) {
     var o = p < .04; pinsEl.style.opacity = o ? 1 : 0; pinsEl.style.pointerEvents = o ? '' : 'none';
-    rp.style.opacity = (1 - seg(p, .02, .045)).toFixed(3); rp.style.visibility = p < .045 ? 'visible' : 'hidden';
+    rp.style.opacity = (1 - seg(p, .02, .045)).toFixed(3); rp.style.visibility = p < .045 ? 'visible' : 'hidden'; rp.style.pointerEvents = p < .045 ? '' : 'none';
+    bar.classList.toggle('off', p > .05 || rp.classList.contains('open'));
     if (!o && !pe.hidden) edit(-1);
     PINS.forEach(function (pn, i) { var b = pinsEl.children[i]; if (!b) return; var pt = scr('p01', pn.fx, pn.fy); b.style.left = pt[0] + 'px'; b.style.top = pt[1] + 'px'; });
   }
@@ -194,17 +196,34 @@
   var toastT; function toast(t) { var el = $('.toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 2800); }
   $$('[data-demo]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); toast(a.getAttribute('data-demo')); }); });
 
-  /* ---------- Schaden melden: abschicken, danach anrufen ---------- */
-  var dm = $('#m-melden'), HINT = { gegner: 'Gut zu wissen: Sie wählen den Gutachter, die gegnerische Versicherung zahlt.', teil: 'Wir klären mit Ihnen, wer zahlt, bevor Kosten entstehen.', ich: 'Auch für Kasko-Schäden erstellen wir Gutachten.' };
-  function hintU() { var v = ($('input[name=s]:checked', dm) || {}).value; $('[data-hint]', dm).textContent = HINT[v] || ''; }
-  function fillPins() { $('.mm-pins', dm).innerHTML = PINS.length ? '<p class="small">Ihre Markierungen</p><ol>' + PINS.map(function (pn) { return '<li>' + (pn.txt || 'Kommentar fehlt') + '</li>'; }).join('') + '</ol>' : ''; }
-  $$('input[name=s]', dm).forEach(function (r) { r.addEventListener('change', hintU); });
-  $$('[data-open="melden"]').forEach(function (b) { b.addEventListener('click', function () { fillPins(); dm.showModal(); hintU(); }); });
-  $('.shot input', dm).addEventListener('change', function () { var box = $('.thumbs', dm); box.innerHTML = ''; Array.prototype.slice.call(this.files, 0, 8).forEach(function (f) { var i = new Image(); i.alt = 'Ihr Foto'; i.src = URL.createObjectURL(f); box.appendChild(i); }); });
-  var mf = $('form', dm), done = $('.done', dm);
-  mf.addEventListener('submit', function (e) { if (e.submitter && e.submitter.value === 'x') return; e.preventDefault(); mf.hidden = true; done.hidden = false; });
-  $('.mm-close', dm).addEventListener('click', function () { dm.close(); });
-  dm.addEventListener('close', function () { mf.hidden = false; done.hidden = true; });
+  /* ---------- Schaden einreichen: Fotos, Markierungen, Kontakt -> abschicken, danach anrufen ---------- */
+  var HINT = { gegner: 'Gut zu wissen: Sie wählen den Gutachter, die gegnerische Versicherung zahlt ihn.', teil: 'Wir klären mit Ihnen, wer zahlt, bevor Kosten entstehen.', ich: 'Auch für Kasko-Schäden erstellen wir Gutachten.' };
+  var clIn = $('.cl-in', rp), clDone = $('.cl-done', rp), clBack = $('.cl-back'), files = $('#cl-files'), thumbs = $('.thumbs', rp), drop = $('.drop', rp), FOTOS = [];
+  function hintU() { var v = ($('input[name=s]:checked', rp) || {}).value; $('[data-hint]', rp).textContent = HINT[v] || ''; }
+  $$('input[name=s]', rp).forEach(function (r) { r.addEventListener('change', hintU); }); hintU();
+  function addFiles(list) {
+    Array.prototype.slice.call(list || []).forEach(function (f) { if (!/^image\//.test(f.type) || FOTOS.length >= 12) return; FOTOS.push(f); var i = new Image(); i.alt = 'Ihr Foto ' + FOTOS.length; i.src = URL.createObjectURL(f); thumbs.appendChild(i); });
+    $('.drop-t', rp).textContent = FOTOS.length ? FOTOS.length + (FOTOS.length === 1 ? ' Foto' : ' Fotos') + ' dabei · weitere hinzufügen' : 'Fotos aufnehmen oder hochladen';
+  }
+  files.addEventListener('change', function () { addFiles(this.files); this.value = ''; if (MOB && !rp.classList.contains('open')) openClaim(); });
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); if (ev === 'drop') addFiles(e.dataTransfer.files); }); });
+  function openClaim() {
+    if (!MOB && lastP < .04) { rp.classList.remove('pulse'); void rp.offsetWidth; rp.classList.add('pulse'); return; }
+    rp.classList.add('open'); clBack.hidden = false; root.classList.add('cl-open'); setTimeout(function () { $('.cl-x', rp).focus(); }, 50);
+  }
+  function closeClaim() { rp.classList.remove('open'); clBack.hidden = true; root.classList.remove('cl-open'); }
+  $$('[data-open="melden"]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); openClaim(); }); });
+  $('.cl-x', rp).addEventListener('click', closeClaim); clBack.addEventListener('click', closeClaim);
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && rp.classList.contains('open')) closeClaim(); });
+  rp.addEventListener('submit', function (e) {
+    e.preventDefault(); var tel = $('#cl-tel'), ok = !!tel.value.trim(); tel.classList.toggle('bad', !ok);
+    if (!ok) { tel.placeholder = 'Bitte Telefon für den Rückruf'; tel.focus(); return; }
+    var sch = ($('input[name=s]:checked', rp).nextElementSibling || {}).textContent;
+    $('.cl-sum', rp).innerHTML = '<li>' + (FOTOS.length ? FOTOS.length + (FOTOS.length === 1 ? ' Foto' : ' Fotos') : 'Noch keine Fotos, die schicken Sie gleich nach') + '</li><li>' + PINS.length + (PINS.length === 1 ? ' Markierung' : ' Markierungen') + ' am Auto</li><li>Schuld: ' + sch + '</li><li>Rückruf an ' + tel.value.replace(/[<>&]/g, '') + '</li>';
+    clIn.hidden = true; clDone.hidden = false; rp.scrollTop = 0;
+  });
+  $('.cl-again', rp).addEventListener('click', function () { clDone.hidden = true; clIn.hidden = false; files.click(); });
 
   /* ---------- 60-Sekunden-Bewerbung ---------- */
   var db = $('#m-bewerben'), qs = $$('.q', db), secs = 60, tmr = null;
