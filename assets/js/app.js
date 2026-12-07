@@ -49,7 +49,8 @@
   /* Film (Scroll spult) */
   var film = null;
   if (HAS_V1) { var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', '');
-    v.src = 'assets/vid/v1.mp4?v=' + (VID._v || 1); lys.v1.appendChild(v); film = { v: v, ok: false, w: VID.v1.w || 1284, h: VID.v1.h || 716 };
+    var vm = innerWidth < 900 && innerHeight > 500; /* Handy hochkant: eigene, kleinere Datei; quer: Desktop-Datei */
+    v.src = 'assets/vid/' + (vm ? 'v1-m' : 'v1-d') + '.mp4?v=' + (VID._v || 1); lys.v1.appendChild(v); film = { v: v, ok: false, w: VID.v1.w || 1284, h: VID.v1.h || 716 };
     v.addEventListener('loadeddata', function () { film.ok = true; }); v.load(); }
 
   function natOf(k) { if (k === 'v1') return [film.w, film.h]; var im = $('img', lys[k]); return nat(im ? im.getAttribute('data-src') : k); }

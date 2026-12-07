@@ -115,3 +115,9 @@ body.sub{overflow-x:hidden}
   .printcard h3{font-size:12pt;margin:0 0 2mm}
   .printcard ol{margin:0;padding-left:5mm}
 }
+/* Handy-Nachbesserung 07.12.2026: Schrift >= 14 px, lange Fachwoerter brechen im Kasten */
+@media (max-width:900px),(max-height:500px) and (orientation:landscape){
+  .card .tag,.s-foot,.bar,.cols div,.cols em,.cols span{font-size:14px}
+  .bar{grid-template-columns:48px 1fr 84px;gap:8px}
+  .card b{overflow-wrap:anywhere;hyphens:auto}
+}
