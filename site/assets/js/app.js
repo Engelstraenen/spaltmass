@@ -1,4 +1,4 @@
-/* SPALTMASS „Die Prüfstraße“ (Storyboard SPSB-7B): eine Bühne, das Auto fährt beim Scrollen durch den Prüftunnel.
+/* Kfz-Sachverständiger Korkmaz · „Die Prüfstraße“ (Storyboard SPSB-7B): eine Bühne, das Auto fährt beim Scrollen durch den Prüftunnel.
    Scroll-Fortschritt p (0–1) steuert Bilder, Film, Texte und Grafik. */
 (function () {
   'use strict';
@@ -133,7 +133,7 @@
     flash.style.opacity = (Math.max(0, 1 - Math.abs(p - .698) / .014) * .85).toFixed(3);
     kin(kKar, p, .83, .012); stagger(perks, p, .845, .007);
     phone.style.opacity = band(p, .915, .935, 2, 2).toFixed(3);
-    var g = eout(seg(p, .925, .945)); count(scoreB, g); count(gmeta, g); stars.style.setProperty('--f', eout(seg(p, .93, .95)).toFixed(3));
+    var g = eout(seg(p, .925, .945)); if (scoreB) count(scoreB, g); if (gmeta) count(gmeta, g); if (stars) stars.style.setProperty('--f', eout(seg(p, .93, .95)).toFixed(3));
     prog.style.setProperty('--p', p.toFixed(4)); hint.style.opacity = (1 - seg(p, .005, .03)).toFixed(3);
     var act = null; Object.keys(CH).forEach(function (k) { if (k !== '0' && p >= CH[k] - .03) act = k; });
     navA.forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-go') === act); });
@@ -222,12 +222,17 @@
     if (!ok) { tel.placeholder = 'Bitte Telefon für den Rückruf'; tel.focus(); return; }
     var sch = ($('input[name=s]:checked', rp).nextElementSibling || {}).textContent;
     $('.cl-sum', rp).innerHTML = '<li>' + (FOTOS.length ? FOTOS.length + (FOTOS.length === 1 ? ' Foto' : ' Fotos') : 'Noch keine Fotos, die schicken Sie gleich nach') + '</li><li>' + PINS.length + (PINS.length === 1 ? ' Markierung' : ' Markierungen') + ' am Auto</li><li>Schuld: ' + sch + '</li><li>Rückruf an ' + tel.value.replace(/[<>&]/g, '') + '</li>';
+    var nm = ($('#cl-name').value || '').trim(), tx = 'Hallo Herr Korkmaz, ich möchte einen Unfallschaden melden.\n'
+      + (nm ? 'Name: ' + nm + '\n' : '') + 'Telefon: ' + tel.value.trim() + '\nSchuld: ' + sch + '\n'
+      + (PINS.length ? 'Schäden am Auto:\n' + PINS.map(function (pn, i) { return (i + 1) + '. ' + (pn.txt || 'ohne Beschreibung'); }).join('\n') + '\n' : '')
+      + (FOTOS.length ? 'Ich hänge ' + FOTOS.length + (FOTOS.length === 1 ? ' Foto' : ' Fotos') + ' an.' : 'Fotos schicke ich gleich hinterher.');
+    $('.cl-wa', rp).href = 'https://wa.me/4915560822754?text=' + encodeURIComponent(tx);
     clIn.hidden = true; clDone.hidden = false; rp.scrollTop = 0;
   });
-  $('.cl-again', rp).addEventListener('click', function () { clDone.hidden = true; clIn.hidden = false; files.click(); });
+  $('.cl-again', rp).addEventListener('click', function () { clDone.hidden = true; clIn.hidden = false; });
 
   /* ---------- 60-Sekunden-Bewerbung ---------- */
-  var db = $('#m-bewerben'), qs = $$('.q', db), secs = 60, tmr = null;
+  var db = $('#m-bewerben'); if (!db) return; var qs = $$('.q', db), secs = 60, tmr = null;
   function go(i) { qs.forEach(function (q, k) { q.classList.toggle('on', k === i); }); if (i >= 3) { clearInterval(tmr); tmr = null; } }
   $$('[data-open="bewerben"]').forEach(function (b) { b.addEventListener('click', function () { secs = 60; $('[data-sec]', db).textContent = 60; go(0); db.showModal(); }); });
   qs.forEach(function (q, i) { $$('.opts button, .send', q).forEach(function (b) { b.addEventListener('click', function () { if (!tmr) tmr = setInterval(function () { secs = Math.max(0, secs - 1); $('[data-sec]', db).textContent = secs; }, 1000); go(i + 1); }); }); });
